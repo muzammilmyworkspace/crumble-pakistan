@@ -18,7 +18,7 @@
 <body>
   <!-- ============ LOADER ============ -->
   <div class="loader" aria-hidden="true">
-    <div class="loader-cookie"><img src="/img/cut/classic-chocolate-chip.webp" alt="" /></div>
+    <div class="loader-cookie"><canvas class="loader-canvas" width="560" height="560"></canvas></div>
     <img class="loader-logo" src="/img/logo-white.svg" alt="" />
     <div class="loader-meta"><span class="loader-line">Preheating the oven</span><span><b data-count>0</b>%</span></div>
     <div class="loader-bar"><i></i></div>
@@ -35,13 +35,13 @@
   <header class="hdr">
     <a class="hdr-logo" href="#top" aria-label="Crumble Pakistan home"><img src="/img/logo-white.svg" alt="crumble" /></a>
     <nav class="hdr-nav">
-      <a href="#story">Our Story</a><a href="#bake">The Bake</a><a href="#flavours">Flavours</a><a href="#gifting">Gifting</a><a href="#hannan">× Abdul Hannan</a><a href="#visit">Visit</a>
+      <a href="#story">Our Story</a><a href="#kitchen">The Kitchen</a><a href="#flavours">Flavours</a><a href="#gifting">Gifting</a><a href="#hannan">× Abdul Hannan</a><a href="#visit">Visit</a>
     </nav>
     <a class="btn btn-cream hdr-cta" href="https://crumblepakistan.com/pages/nationwide-shipping" target="_blank" rel="noopener" data-cursor="order"><span>Order now</span></a>
     <button class="hdr-burger" aria-label="Menu"><i></i><i></i></button>
   </header>
   <div class="mnav" aria-hidden="true">
-    <a href="#story">Our Story</a><a href="#bake">The Bake</a><a href="#flavours">Flavours</a><a href="#gifting">Gifting</a><a href="#hannan">× Abdul Hannan</a><a href="#visit">Visit</a>
+    <a href="#story">Our Story</a><a href="#kitchen">The Kitchen</a><a href="#flavours">Flavours</a><a href="#gifting">Gifting</a><a href="#hannan">× Abdul Hannan</a><a href="#visit">Visit</a>
     <a class="btn btn-cream" href="https://crumblepakistan.com/pages/nationwide-shipping" target="_blank" rel="noopener">Order now</a>
   </div>
 
@@ -63,9 +63,11 @@
         </h1>
         <div class="hero-cookie" aria-hidden="true">
           <div class="hc-shadow"></div>
-          <div class="hc-half hc-l"><img src="/img/cut/classic-chocolate-chip.webp" alt="" /></div>
-          <div class="hc-half hc-r"><img src="/img/cut/classic-chocolate-chip.webp" alt="" /></div>
-          <div class="hc-goo"></div>
+          <div class="hc-drop">
+            <div class="hc-goo"></div>
+            <div class="hc-half hc-l"><img src="/img/cut/classic-chocolate-chip.webp" alt="" /></div>
+            <div class="hc-half hc-r"><img src="/img/cut/classic-chocolate-chip.webp" alt="" /></div>
+          </div>
         </div>
         <div class="hero-foot">
           <p class="hero-sub">Pakistan’s favourite gourmet cookies. Baked fresh, boxed warm, delivered nationwide.</p>
@@ -94,37 +96,99 @@
       </div>
     </section>
 
-    <section class="journey" aria-label="From GIKI to the whole of Pakistan">
-      <div class="journey-pin">
-        <div class="journey-copy">
+    <section class="trip" aria-label="The road from GIKI to the whole of Pakistan">
+      <div class="trip-pin">
+        <div class="trip-sky"><i class="trip-stars"></i></div>
+        <div class="trip-sun"></div>
+        <div class="trip-clouds"></div>
+        <div class="trip-hills far"></div>
+        <div class="trip-hills near"></div>
+        <div class="trip-mid"></div>
+        <div class="trip-near"></div>
+        <div class="trip-curb"></div>
+        <div class="trip-road"><i class="lane"></i></div>
+        <div class="trip-truck"></div>
+        <div class="trip-car"><div class="exhaust"></div></div>
+        <div class="trip-hud">
           <p class="eyebrow">The road so far</p>
           <div class="jc-count"><b data-stop-n>01</b><span>/ 11</span></div>
           <div class="jc-cards"></div>
-          <div class="jc-stats">
-            <div><b>10</b><span>outlets</span></div><div><b>7</b><span>cities</span></div><div><b>∞</b><span>nationwide</span></div>
-          </div>
         </div>
-        <div class="journey-map">
-          <svg class="map" viewBox="600 220 180 110" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <defs>
-              <linearGradient id="landG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf5ea"/><stop offset="1" stop-color="#efe2ca"/></linearGradient>
-              <pattern id="dotF" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><circle cx=".7" cy=".7" r=".1" fill="#010197" fill-opacity=".2"/></pattern>
-              <pattern id="dotC" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.1" fill="#010197" fill-opacity=".14"/></pattern>
-              <filter id="landS" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#010197" flood-opacity=".18"/></filter>
-            </defs>
-            <path class="map-nb" d="" />
-            <path class="map-pk" d="" fill="url(#landG)" filter="url(#landS)" />
-            <path class="map-dots coarse" d="" fill="url(#dotC)" />
-            <path class="map-dots fine" d="" fill="url(#dotF)" />
-            <path class="map-route-bg" d="" />
-            <path class="map-route" d="" />
-            <g class="map-pins"></g>
-          </svg>
+        <div class="trip-mini">
+          <svg viewBox="360 0 520 900" aria-hidden="true"><path class="mini-pk" d=""/><path class="mini-route-bg" d=""/><path class="mini-route" d=""/><circle class="mini-dot" r="16"/></svg>
+          <span>10 outlets · 7 cities</span>
         </div>
       </div>
     </section>
 
-    <!-- ============ THE BAKE ============ -->
+    <!-- ============ KITCHEN ============ -->
+    <section class="kitchen" id="kitchen">
+      <div class="kitchen-pin">
+        <div class="kitchen-hud">
+          <p class="eyebrow">Inside the Crumble kitchen</p>
+          <ol class="k-steps">
+            <li class="is-on"><b>01</b>Gather</li><li><b>02</b>Mix</li><li><b>03</b>Scoop</li><li><b>04</b>Bake</li><li><b>05</b>Taste</li><li><b>06</b>Box</li>
+          </ol>
+          <div class="k-progress"><i></i></div>
+        </div>
+
+        <div class="kitchen-world">
+          <div class="k-wall">
+            <div class="k-lamp" style="left:20vw"></div><div class="k-lamp" style="left:120vw"></div><div class="k-lamp" style="left:220vw"></div><div class="k-lamp" style="left:320vw"></div><div class="k-lamp" style="left:420vw"></div><div class="k-lamp" style="left:520vw"></div>
+            <div class="k-shelf" style="left:4vw"></div><div class="k-shelf" style="left:205vw"></div><div class="k-shelf" style="left:405vw"></div>
+            <div class="k-window" style="left:124vw"></div><div class="k-window" style="left:324vw"></div><div class="k-window" style="left:524vw"></div>
+          </div>
+          <div class="k-counter"></div>
+
+          <div class="station st-gather">
+            <div class="st-copy"><span class="st-num">01</span><h3>Gather the <em>good stuff.</em></h3><p>Real butter, brown sugar, flour, desi eggs and a mountain of dark chocolate. Measured fresh, every morning.</p></div>
+            <div class="prop p-flour" data-art="flourBag"></div>
+            <div class="prop p-sugar" data-art="sugarJar"></div>
+            <div class="prop p-butter" data-art="butter"></div>
+            <div class="prop p-egg" data-art="egg"></div>
+            <div class="prop p-choc" data-art="chocBar"></div>
+            <div class="prop p-bowl" data-art="bowl"></div>
+            <div class="pour"></div>
+          </div>
+
+          <div class="station st-mix">
+            <div class="st-copy"><span class="st-num">02</span><h3>Creamed, then <em>folded.</em></h3><p>Butter and sugar whipped until fluffy, then chocolate folded through so every scoop gets its share.</p></div>
+            <div class="prop p-mixer" data-art="mixer"></div>
+          </div>
+
+          <div class="station st-scoop">
+            <div class="st-copy"><span class="st-num">03</span><h3>Scooped <em>big.</em></h3><p>Each cookie is hand-scooped thick and tall, the secret to that crisp edge and gooey middle.</p></div>
+            <div class="prop p-tray" data-art="tray"></div>
+            <div class="balls"></div>
+          </div>
+
+          <div class="station st-bake">
+            <div class="st-copy"><span class="st-num">04</span><h3>Into the <em>oven.</em></h3><p>Small batches, watched closely, until the edges turn golden and the centres stay soft.</p></div>
+            <div class="prop p-oven" data-art="oven"><div class="oven-cookies"></div><div class="heat"></div><div class="oven-steam" data-art="steam"></div></div>
+            <div class="k-timer"><span data-timer>00:00</span><small>baking</small></div>
+          </div>
+
+          <div class="station st-taste">
+            <div class="st-copy"><span class="st-num">05</span><h3>The taste <em>test.</em></h3><p>Every batch gets broken open. Crunch on the outside, molten on the inside, or it doesn’t leave the kitchen.</p></div>
+            <div class="taste">
+              <img class="taste-molten" src="/img/cut/chocolate-hazelnut-filled-stack.webp" alt="" />
+              <div class="taste-half th-l"><img src="/img/cut/classic-chocolate-chip.webp" alt="" /></div>
+              <div class="taste-half th-r"><img src="/img/cut/classic-chocolate-chip.webp" alt="" /></div>
+              <div class="taste-stamp">Crumble<br/>approved</div>
+            </div>
+          </div>
+
+          <div class="station st-box">
+            <div class="st-copy"><span class="st-num">06</span><h3>Boxed warm in <em>blue.</em></h3><p>Four cookies side by side, still warm, sealed in our signature box and on their way to you.</p></div>
+            <div class="prop p-box" data-art="box"><div class="box-cookies"></div><div class="box-lid"><img src="/img/logo-white.svg" alt="" /><i class="ribbon-v"></i><i class="ribbon-h"></i></div></div>
+          </div>
+
+          <div class="chef" data-art="chef"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE BAKE (real photography) ============ -->
     <section class="bake" id="bake">
       <div class="bake-pin">
         <div class="scene sc-1" data-label="Ingredients">

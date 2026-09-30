@@ -2,7 +2,9 @@ import './styles/main.css';
 import { gsap, ScrollTrigger, initSmooth, lenis, $ } from './core.js';
 import { createLoader, initHeader, initCursor, initCrumbs, initReveals, initSteps, initClients, initTestimonials, initHannan, initFooter } from './fx.js';
 import { initHero } from './sections/hero.js';
-import { initIntro, initJourney } from './sections/story.js';
+import { initIntro } from './sections/story.js';
+import { initTrip } from './sections/trip.js';
+import { initKitchen } from './sections/kitchen.js';
 import { initBake } from './sections/bake.js';
 import { initFlavours, initBoxes } from './sections/menu.js';
 import { TESTIMONIALS } from './data/content.js';
@@ -13,19 +15,19 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r,
 const imgReady = (src) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; });
 
 async function boot() {
-  const loader = createLoader();
+  const burst = initCrumbs('/img/cut/classic-chocolate-chip.webp');
+  const loader = createLoader(burst);
   initSmooth();
   lenis.stop();
   gsap.ticker.lagSmoothing(500, 33);
   await Promise.all([document.fonts.ready, imgReady('/img/cut/classic-chocolate-chip.webp')]);
   loader.progress(15);
   initHeader(); initCursor();
-  const burst = initCrumbs('/img/cut/classic-chocolate-chip.webp');
 
   let playHero = () => {};
   const steps = [
     () => (playHero = initHero(burst)),
-    initIntro, initJourney, initBake, initFlavours, initBoxes, initSteps, initClients,
+    initIntro, initTrip, () => initKitchen(burst), initBake, initFlavours, initBoxes, initSteps, initClients,
     () => initTestimonials(TESTIMONIALS), initHannan, initReveals, initFooter,
   ];
   for (let i = 0; i < steps.length; i++) {
@@ -36,10 +38,7 @@ async function boot() {
   // warm the first scenes so nothing pops in
   await Promise.race([Promise.all(['/img/photo/ingredients.webp', '/img/cut/lotus-lava-stack.webp', '/img/cut/double-chocolate-stack.webp'].map(imgReady)), new Promise((r) => setTimeout(r, 2500))]);
   ScrollTrigger.refresh();
-  const heroCookie = $('.hero-cookie');
-  gsap.set(heroCookie, { autoAlpha: 0 });
-  await loader.finish(heroCookie);
-  gsap.set(heroCookie, { autoAlpha: 1 });
+  await loader.finish();
   gsap.ticker.lagSmoothing(0);
   lenis.start();
   playHero();

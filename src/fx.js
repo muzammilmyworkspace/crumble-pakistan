@@ -1,50 +1,5 @@
 import { gsap, ScrollTrigger, $, $$, scroll, lenis, finePointer, isMobile, reduced } from './core.js';
 
-/* ---------------- loader: follows real init progress, then hands its cookie to the hero ---------------- */
-export function createLoader() {
-  const root = $('.loader');
-  const cookie = $('.loader-cookie', root);
-  const count = $('[data-count]', root);
-  const line = $('.loader-line', root);
-  const bar = $('.loader-bar i', root);
-  const lines = ['Preheating the oven', 'Creaming the butter', 'Folding in the chocolate', 'Boxing it warm'];
-  const shown = { v: 0 };
-  const spin = gsap.to(cookie, { rotate: 360, duration: 14, repeat: -1, ease: 'none' });
-  gsap.from(cookie, { scale: 0.3, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.5)' });
-  const render = () => {
-    count.textContent = Math.round(shown.v);
-    bar.style.transform = `scaleX(${shown.v / 100})`;
-    line.textContent = lines[Math.min(3, Math.floor(shown.v / 26))];
-  };
-  return {
-    progress(p) { gsap.to(shown, { v: Math.min(p, 92), duration: 0.4, ease: 'power1.out', onUpdate: render, overwrite: true }); },
-    finish(target) {
-      return new Promise((resolve) => {
-        const tl = gsap.timeline({ onComplete: () => { spin.kill(); root.remove(); } });
-        tl.to(shown, { v: 100, duration: 0.9, ease: 'power1.inOut', onUpdate: render })
-          .to([$('.loader-meta', root), $('.loader-logo', root), $('.loader-bar', root)], { autoAlpha: 0, y: -16, duration: 0.45, ease: 'power2.in' });
-        if (target) {
-          // FLIP the spinning cookie onto the hero cookie
-          tl.add(() => {
-            const a = cookie.getBoundingClientRect(), b = target.getBoundingClientRect();
-            spin.pause();
-            gsap.to(cookie, {
-              x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2),
-              scale: b.width / a.width, rotate: '+=' + (360 - (gsap.getProperty(cookie, 'rotate') % 360)),
-              duration: 1.05, ease: 'power3.inOut',
-            });
-          }, '-=0.1');
-          tl.to(root, { backgroundColor: 'rgba(1,1,151,0)', duration: 0.7, ease: 'power2.inOut' }, '+=0.35');
-          tl.add(resolve, '-=0.55');
-          tl.set(cookie, { autoAlpha: 0 }, '+=0.05');
-        } else {
-          tl.add(resolve).to(root, { autoAlpha: 0, duration: 0.6 });
-        }
-      });
-    },
-  };
-}
-
 /* ---------------- header ---------------- */
 export function initHeader() {
   const hdr = $('.hdr'), notice = $('.notice');
@@ -79,55 +34,154 @@ export function initCursor() {
   });
 }
 
-/* ---------------- crumbs: real cookie texture torn into shards ---------------- */
-let crumbImg = null;
+/* ---------------- loader: somebody keeps biting the cookie while the site loads ---------------- */
+export function createLoader(burst) {
+  const root = $('.loader');
+  const holder = $('.loader-cookie', root);
+  const cv = $('.loader-canvas', root), ctx = cv.getContext('2d');
+  const count = $('[data-count]', root);
+  const line = $('.loader-line', root);
+  const bar = $('.loader-bar i', root);
+  const lines = ['Preheating the oven', 'Just one bite…', 'Okay, maybe two', 'Who ate the cookie?!', 'Baking a fresh one'];
+  const img = new Image(); img.src = '/img/cut/classic-chocolate-chip.webp';
+  const S = cv.width;
+  const bites = [];
+  const draw = () => {
+    ctx.clearRect(0, 0, S, S);
+    if (!img.complete) return;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(img, 0, 0, S, S);
+    ctx.globalCompositeOperation = 'destination-out';
+    bites.forEach(({ a, r }) => {
+      const cx = S / 2 + Math.cos(a) * S * 0.5, cy = S / 2 + Math.sin(a) * S * 0.5;
+      // a bite = a row of overlapping tooth marks
+      for (let k = -2; k <= 2; k++) {
+        const aa = a + Math.PI / 2, off = k * r * 0.42;
+        ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * off, cy + Math.sin(aa) * off, r * (1 - Math.abs(k) * 0.12), 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    ctx.globalCompositeOperation = 'source-over';
+  };
+  img.onload = draw; draw();
+  const plan = [{ at: 22, a: -0.6, r: S * 0.14 }, { at: 44, a: 0.9, r: S * 0.16 }, { at: 66, a: 2.6, r: S * 0.18 }, { at: 86, a: 4.0, r: S * 0.2 }];
+  let taken = 0;
+  const shown = { v: 0 };
+  gsap.from(holder, { scale: 0.3, rotate: -120, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.5)' });
+  const spin = gsap.to(holder, { rotate: '+=360', duration: 16, repeat: -1, ease: 'none' });
+  const render = () => {
+    count.textContent = Math.round(shown.v);
+    bar.style.transform = `scaleX(${shown.v / 100})`;
+    while (taken < plan.length && shown.v >= plan[taken].at) {
+      const b = plan[taken++]; bites.push(b); draw();
+      gsap.fromTo(holder, { scale: 0.92 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' });
+      const rc = holder.getBoundingClientRect(), rot = (gsap.getProperty(holder, 'rotate') * Math.PI) / 180;
+      const x = rc.left + rc.width / 2 + Math.cos(b.a + rot) * rc.width * 0.46, y = rc.top + rc.height / 2 + Math.sin(b.a + rot) * rc.height * 0.46;
+      burst?.({ left: x - 30, top: y - 30, width: 60, height: 60 }, 16, 0.6);
+      line.textContent = lines[taken];
+    }
+    if (!taken) line.textContent = lines[0];
+  };
+  render();
+  return {
+    progress(p) { gsap.to(shown, { v: Math.min(p, 90), duration: 0.45, ease: 'power1.out', onUpdate: render, overwrite: true }); },
+    finish() {
+      return new Promise((resolve) => {
+        gsap.timeline({ onComplete: () => { spin.kill(); root.remove(); } })
+          .to(shown, { v: 100, duration: 1.1, ease: 'power1.inOut', onUpdate: render })
+          .to(holder, { scale: 0, rotate: '+=200', duration: 0.5, ease: 'back.in(2)' }, '+=0.2')
+          .add(() => { const rc = holder.getBoundingClientRect(); burst?.({ left: rc.left - 60, top: rc.top - 60, width: 120, height: 120 }, 40, 1); }, '-=0.12')
+          .to([$('.loader-meta', root), $('.loader-logo', root), $('.loader-bar', root)], { autoAlpha: 0, y: -16, duration: 0.35, ease: 'power2.in' }, '<')
+          .add(resolve, '+=0.05')
+          .to(root, { clipPath: 'inset(0% 0% 100% 0% round 0 0 50% 50%)', duration: 1, ease: 'power4.inOut' }, '<');
+      });
+    },
+  };
+}
+
+/* ---------------- crumbs: real cookie texture torn into shards ----------------
+   one canvas for everything: ambient crumbs drifting over the page (they react to
+   scroll speed and the pointer), bursts when a cookie breaks, and a pinch on click. */
 export function initCrumbs(src) {
   const c = $('.crumb-burst');
   const ctx = c.getContext('2d');
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  crumbImg = new Image(); crumbImg.src = src;
-  const P = [];
+  const img = new Image(); img.src = src;
+  const P = [];   // burst particles (gravity)
+  const A = [];   // ambient particles (float)
   let W, H;
   const size = () => { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   size(); addEventListener('resize', size);
-  let running = false;
-  const tick = (t, dt) => {
+  const shard = (s) => {
+    const sides = 5 + ((Math.random() * 4) | 0);
+    return Array.from({ length: sides }, (_, j) => {
+      const a = (j / sides) * Math.PI * 2 + Math.random() * 0.5, rr = s * (0.55 + Math.random() * 0.5);
+      return [Math.cos(a) * rr, Math.sin(a) * rr];
+    });
+  };
+  const tex = (s) => { const iw = img.naturalWidth || 900, sw = iw * (0.02 + s / 400); return { sw, sx: iw * (0.25 + Math.random() * 0.5) - sw / 2, sy: iw * (0.25 + Math.random() * 0.5) - sw / 2 }; };
+  const paint = (p, alpha = 1) => {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = alpha;
+    ctx.beginPath(); p.poly.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+    ctx.fillStyle = p.col; ctx.fill();
+    if (p.s > 3.5 && img.complete) { ctx.clip(); ctx.drawImage(img, p.sx, p.sy, p.sw, p.sw, -p.s, -p.s, p.s * 2, p.s * 2); }
+    ctx.restore();
+  };
+  const cols = ['#b77a3f', '#c98c4f', '#8a5528', '#3b2314', '#d9a466'];
+
+  // ambient crumbs
+  if (!reduced()) {
+    const n = isMobile() ? 16 : 30;
+    for (let i = 0; i < n; i++) {
+      const depth = 0.3 + Math.random() * 0.7, s = 1.6 + depth * 5.5;
+      A.push({ x: Math.random() * W, y: Math.random() * H, s, depth, poly: shard(s), r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.02,
+        sway: Math.random() * 6, col: cols[(Math.random() * cols.length) | 0], ...tex(s) });
+    }
+  }
+  const mouse = { x: -999, y: -999 };
+  addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+
+  gsap.ticker.add((t, dt) => {
+    if (document.hidden) return;
     ctx.clearRect(0, 0, W, H);
     const k = Math.min(dt, 40) / 16.6;
+    const sv = gsap.utils.clamp(-60, 60, scroll.v || 0);
+    for (const p of A) {
+      p.y += (0.18 * p.depth - sv * 0.35 * p.depth) * k;
+      p.x += Math.sin(t * 0.6 + p.sway) * 0.25 * p.depth * k;
+      p.r += (p.vr + sv * 0.002) * k;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 9000) { const d = Math.sqrt(d2) || 1; p.x += (dx / d) * 2.2 * k; p.y += (dy / d) * 2.2 * k; }
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+      if (p.y < -30) { p.y = H + 20; p.x = Math.random() * W; }
+      if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
+      paint(p, 0.45 + p.depth * 0.5);
+    }
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i];
-      p.vy += 0.42 * k; p.vx *= 0.992; p.x += p.vx * k; p.y += p.vy * k; p.r += p.vr * k;
+      p.vy += 0.42 * p.g * k; p.vx *= 0.992; p.x += p.vx * k; p.y += p.vy * k; p.r += p.vr * k;
       if (p.y > H + 40) { P.splice(i, 1); continue; }
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
-      ctx.beginPath(); p.poly.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-      ctx.shadowColor = 'rgba(0,0,30,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-      ctx.fillStyle = '#b77a3f'; ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.clip();
-      ctx.drawImage(crumbImg, p.sx, p.sy, p.sw, p.sw, -p.s, -p.s, p.s * 2, p.s * 2);
-      ctx.restore();
+      paint(p);
     }
-    if (!P.length) { gsap.ticker.remove(tick); running = false; ctx.clearRect(0, 0, W, H); }
-  };
-  return function burst(rect, n = 70) {
-    if (reduced() || !crumbImg.complete) return;
-    const iw = crumbImg.naturalWidth;
+  });
+
+  const burst = (rect, n = 70, power = 1) => {
+    if (reduced()) return;
     for (let i = 0; i < n; i++) {
-      const s = 3 + Math.random() ** 2.2 * 16;
-      const sides = 5 + ((Math.random() * 4) | 0);
-      const poly = Array.from({ length: sides }, (_, j) => {
-        const a = (j / sides) * Math.PI * 2 + Math.random() * 0.5, rr = s * (0.55 + Math.random() * 0.5);
-        return [Math.cos(a) * rr, Math.sin(a) * rr];
-      });
-      const sw = iw * (0.02 + s / 400);
+      const s = 3 + Math.random() ** 2.2 * 16 * Math.max(0.5, power);
       P.push({
-        x: rect.left + rect.width * (0.46 + Math.random() * 0.08), y: rect.top + rect.height * (0.15 + Math.random() * 0.7),
-        vx: (Math.random() - 0.5) * 16, vy: -3 - Math.random() * 9, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
-        s, poly, sw, sx: iw * (0.25 + Math.random() * 0.5) - sw / 2, sy: iw * (0.25 + Math.random() * 0.5) - sw / 2,
+        x: rect.left + rect.width * (0.3 + Math.random() * 0.4), y: rect.top + rect.height * (0.2 + Math.random() * 0.6),
+        vx: (Math.random() - 0.5) * 16 * power, vy: (-3 - Math.random() * 9) * power, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, g: 1,
+        s, poly: shard(s), col: cols[(Math.random() * 3) | 0], ...tex(s),
       });
     }
-    if (!running) { running = true; gsap.ticker.add(tick); }
+    if (P.length > 400) P.splice(0, P.length - 400);
   };
+  // a little pinch of crumbs wherever you click
+  addEventListener('pointerdown', (e) => {
+    if (e.target.closest('a, button, input, label')) return;
+    burst({ left: e.clientX - 10, top: e.clientY - 10, width: 20, height: 20 }, 12, 0.55);
+  });
+  return burst;
 }
 
 /* ---------------- generic reveals ---------------- */
