@@ -46,7 +46,7 @@ export function initHero(burst) {
     return { x: dx * 1.4, y: dy * 1.2 - innerHeight * 0.2 };
   };
   const tl = gsap.timeline({ defaults: { ease: 'none' } });
-  tl.to(words, { yPercent: -120, duration: 0.22, stagger: 0.02, ease: 'power2.in' }, 0)
+  tl.to(words, { yPercent: -120, autoAlpha: 0, duration: 0.22, stagger: 0.02, ease: 'power2.in' }, 0)
     .to(['.hero-foot', '.hero-scroll'], { autoAlpha: 0, y: -30, duration: 0.14 }, 0)
     .to(stacks, { x: (i) => out(i).x, y: (i) => out(i).y, rotate: (i) => (i % 2 ? 40 : -40), autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0.02)
     .to(cookie, { scale: isMobile() ? 1.2 : 1.35, y: () => -innerHeight * 0.06, duration: 0.26, ease: 'power2.inOut' }, 0)
